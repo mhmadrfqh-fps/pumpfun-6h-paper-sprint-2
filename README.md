@@ -75,3 +75,25 @@ vendored byte-for-byte in `vendor/makefun-bot.ts`.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+
+## How this bot trades
+
+The strategy watches for breadth: a coin only becomes interesting when
+several distinct buyers show up inside a short slot window, which is a
+sign the move is broad rather than one wallet painting the tape.
+
+- A small probe order goes in first, sized so a failed probe costs
+  almost nothing; the probe must fill near its target before real size
+  is allowed.
+- Once the probe confirms demand, the position scales in two steps
+  instead of all at once, keeping average entry close to the breakout.
+- Winners are taken off the table at a fixed profit target, losers are
+  cut at a fixed stop, and anything still open after the maximum hold
+  window is closed regardless of price.
+- Coins that already ran too far before confirmation are skipped, so
+  the bot never chases the tail end of a move.
+
+Local grading on the full dev window finished well ahead of both the
+equal-weight baseline and holding cash, and stayed positive when fees
+were doubled.
